@@ -1,0 +1,61 @@
+let= Nilai variabel bisa dirubah
+const= Nilai variabel tetap
+
+Const nama= "Nama Toko"; //string
+Const harga= 24; //Number
+Const available= true; //boolean
+Const diskon = Null; /Null
+let catatan;  //undefine
+
+const jualBeli = 2; //Number
+const subTotal = harga;
+const total = subTotal + 2500;
+
+console.log(total)
+
+//perbndingan
+const jumlah = "10";
+
+if(jumlah <=10){ //===(digunakan untuk perbandingan)
+    console.log("nilai kurang dari 10") //kondisi
+
+}else if(jumlah >=20){
+    console.lo("Nilai melebihi 20")
+
+}else{
+    console.log("Nilai diluar ketentuan")
+} 
+
+//swith
+const metodePengiriman = "express";
+let estimasi = "";
+
+switch(metodePengiriman) {
+    case "reguler":
+    estimasi = "Estimasi pengiriman 5 hari"
+    break;
+    default:
+    estimasi = "metode tidak dikenali"
+}
+ console.log(estimasi)
+
+buatkan konsep website seperti ini dengan mengacu 
+pada dokumentasicontex 7, dan buat filenya dalam bentuk file.md
+ nama aplikasi: apa?
+ teknologi yang digunakan:
+ -vanilla HTML
+ -vanilla CSS
+ -vanilla JS
+ - bootstrap
+ -mongoDB
+
+ fitur inti:
+ 1. landing pages dengan tampilan modern dan minimalist
+ 2. warna utama menggunakan warna biru prabowo dengan aksen kuning golkar
+ 3. halaman yang dibutuhkan:   
+    - dashboard
+    -halaman profil usaha
+    - list katalog produk
+    - pemesanan
+    - kontak
+4. halaman khusus admin

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rumah Jahit Mufida</title> 
+    <link rel="stylesheet" href="/style/reset.css">
+    <link rel="stylesheet" href="/style/main.css">
+    <link rel="stylesheet" href="/style/component.css">
+</head>
+
+<body>
+   <!-- ===== HEADER / NAVBAR ===== -->
+    <header class="site-header">
+        <div class="container navbar">
+            <div class="brand">
+                <img src="/public/logo.jpeg" alt="Logo">
+                <strong>Rumah Jahit Mufida</strong>
+            </div>
+
+            <nav>
+                <ul class="nav-list">
+                    <li><a href="/">home</a></li>
+                    <li><a href="/pages/profile">profile</a></li>
+                    <li><a href="/pages/kategori">kategori</a></li>
+                    <li><a href="/pages/order">order</a></li>
+                    <li><a href="/pages/kontak/">Kontak</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+<!-- ===== FORM PEMESANAN ===== -->
+        <section>
+    <h2>Form Pemesanan</h2>
+
+    <form id="orderForm">
+
+        <div>
+            <label for="nama">Nama Pelanggan:</label><br>
+            <input type="text" id="nama" name="nama" required>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="whatsapp">Nomor WhatsApp:</label><br>
+            <input type="tel" id="whatsapp" name="whatsapp" 
+                   placeholder="08xxxxxxxxxx" required>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="produk">Pilih Produk:</label><br>
+            <select id="produk" name="produk" required>
+                <option value="">-- Pilih Layanan --</option>
+                <option value="seragam">Jahit Seragam Sekolah</option>
+                <option value="kebaya">Jahit Kebaya</option>
+                <option value="permak">Permak Celana</option>
+            </select>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="catatan">Catatan Tambahan:</label><br>
+            <textarea id="catatan" name="catatan" rows="4"
+                placeholder="Contoh: ukuran khusus, deadline, warna bahan, dll"></textarea>
+        </div>
+
+        <br>
+
+        <button type="submit">Kirim Pesanan</button>
+
+    </form>
+
+    <p id="hasilPesanan"></p>
+
+</section>
+<script src="/js/script.js"></script>  
+</body>
+</html>

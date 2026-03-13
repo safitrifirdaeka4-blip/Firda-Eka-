@@ -1,0 +1,777 @@
+# 📘 Konsep Website: Sistem Ujian Online Nasional (SUON)
+
+> Dokumen konsep desain dan arsitektur untuk aplikasi Sistem Ujian Online Nasional berbasis Vanilla HTML, CSS, dan JavaScript.
+
+---
+
+## 🎯 Deskripsi Proyek
+
+**Sistem Ujian Online Nasional (SUON)** adalah platform digital berbasis web untuk penyelenggaraan ujian nasional secara online. Dibangun menggunakan teknologi web murni tanpa framework, platform ini dirancang untuk **siswa, guru, dan administrator** dengan tampilan modern, minimalis, dan responsif.
+
+---
+
+## 🎨 Konsep Desain
+
+### Arah Estetika
+- **Tema:** Refined Minimalism — bersih, profesional, dan terpercaya
+- **Palet Warna:**
+  ```
+  --color-primary:     #1A3C6E   /* Biru Navy — otoritas & kepercayaan */
+  --color-accent:      #F5A623   /* Amber — energi & sorotan */
+  --color-bg:          #F7F9FC   /* Abu terang — latar bersih */
+  --color-surface:     #FFFFFF   /* Putih — kartu & panel */
+  --color-text:        #1C1C2E   /* Hampir hitam — teks utama */
+  --color-muted:       #6B7280   /* Abu — teks sekunder */
+  --color-success:     #10B981   /* Hijau — lulus/benar */
+  --color-danger:      #EF4444   /* Merah — gagal/salah */
+  --color-border:      #E5E7EB   /* Abu muda — garis batas */
+  ```
+- **Tipografi:**
+  - Display / Heading: `"Playfair Display"` — elegan, otoritatif
+  - Body / UI: `"DM Sans"` — bersih, mudah dibaca
+  - Monospace (kode/angka): `"JetBrains Mono"` — presisi
+- **Border Radius:** `12px` untuk kartu, `8px` untuk tombol
+- **Shadow:** Lembut bertingkat (`box-shadow: 0 2px 8px rgba(0,0,0,0.06)`)
+
+### Prinsip Layout
+- Grid 12 kolom dengan `gap: 24px`
+- Sidebar tetap lebar `240px` di halaman dalam
+- Konten utama dengan max-width `1200px`
+- Responsif: breakpoint di `768px` dan `1024px`
+
+---
+
+## 🗂️ Struktur File Proyek
+
+```
+suon/
+├── index.html                  ← Landing Page
+├── login.html                  ← Halaman Login
+│
+├── pages/
+│   ├── dashboard.html          ← Dashboard (Siswa/Guru)
+│   ├── profil-siswa.html       ← Profil Siswa
+│   ├── halaman-guru.html       ← Panel Guru
+│   ├── ujian.html              ← Halaman Ujian / Soal
+│   ├── penilaian.html          ← Halaman Penilaian
+│   └── admin/
+│       ├── admin-dashboard.html
+│       ├── admin-pengguna.html
+│       ├── admin-ujian.html
+│       └── admin-laporan.html
+│
+├── assets/
+│   ├── css/
+│   │   ├── reset.css           ← CSS Reset
+│   │   ├── variables.css       ← CSS Custom Properties
+│   │   ├── global.css          ← Style Global
+│   │   ├── layout.css          ← Sidebar, Grid, Container
+│   │   ├── components.css      ← Tombol, Kartu, Form, Badge
+│   │   └── pages/
+│   │       ├── landing.css
+│   │       ├── login.css
+│   │       ├── dashboard.css
+│   │       ├── ujian.css
+│   │       ├── penilaian.css
+│   │       └── admin.css
+│   │
+│   ├── js/
+│   │   ├── app.js              ← Entry point & inisialisasi
+│   │   ├── router.js           ← Client-side routing sederhana
+│   │   ├── auth.js             ← Autentikasi & sesi
+│   │   ├── storage.js          ← LocalStorage wrapper
+│   │   ├── api.js              ← Fetch wrapper / mock API
+│   │   └── modules/
+│   │       ├── timer.js        ← Timer ujian
+│   │       ├── question.js     ← Render & navigasi soal
+│   │       ├── chart.js        ← Visualisasi nilai (canvas)
+│   │       └── admin.js        ← Fungsi khusus admin
+│   │
+│   └── images/
+│       ├── logo.svg
+│       ├── hero-illustration.svg
+│       └── icons/              ← SVG icon set
+│
+└── data/
+    └── mock/
+        ├── users.json          ← Data pengguna (mock)
+        ├── soal.json           ← Bank soal (mock)
+        └── hasil.json          ← Hasil ujian (mock)
+```
+
+---
+
+## 📄 Detail Setiap Halaman
+
+---
+
+### 1. 🏠 Landing Page (`index.html`)
+
+**Tujuan:** Memperkenalkan platform kepada pengunjung baru.
+
+#### Seksi-Seksi:
+| # | Seksi | Konten |
+|---|-------|--------|
+| 1 | **Navbar** | Logo + Navigasi (Fitur, Tentang, FAQ) + Tombol Login |
+| 2 | **Hero** | Headline besar, sub-headline, CTA "Mulai Ujian", ilustrasi SVG |
+| 3 | **Statistik** | Counter animasi: jumlah siswa, ujian selesai, sekolah terdaftar |
+| 4 | **Fitur Unggulan** | 6 kartu fitur dengan ikon SVG |
+| 5 | **Cara Kerja** | 3 langkah: Daftar → Pilih Ujian → Lihat Hasil |
+| 6 | **Testimoni** | Slider kutipan dari siswa & guru |
+| 7 | **FAQ** | Accordion expand/collapse |
+| 8 | **Footer** | Logo, navigasi, media sosial, copyright |
+
+#### Animasi:
+```css
+/* Reveal on scroll menggunakan IntersectionObserver */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+```
+
+---
+
+### 2. 🔐 Halaman Login (`login.html`)
+
+**Tujuan:** Autentikasi pengguna (Siswa / Guru / Admin).
+
+#### Layout:
+```
+┌─────────────────────────────────────────┐
+│  [Ilustrasi Kiri 50%]  │  [Form Kanan 50%]  │
+│  • Tagline              │  Logo               │
+│  • Gambar SVG           │  "Selamat Datang"   │
+│                         │  [Input: Username]  │
+│                         │  [Input: Password]  │
+│                         │  [Dropdown: Peran]  │
+│                         │  [Tombol Login]     │
+│                         │  Lupa password?     │
+└─────────────────────────────────────────┘
+```
+
+#### Fitur:
+- Toggle tampil/sembunyikan password
+- Validasi form real-time (inline error)
+- Pilih peran: **Siswa / Guru / Admin**
+- Redirect otomatis sesuai peran setelah login
+- Animasi shake pada input bila error
+- LocalStorage untuk simpan sesi
+
+#### Kode Contoh (auth.js):
+```javascript
+const AUTH_KEY = 'suon_user';
+
+function login(username, password, role) {
+  const users = JSON.parse(localStorage.getItem('users') || '[]');
+  const user = users.find(u =>
+    u.username === username &&
+    u.password === btoa(password) &&
+    u.role === role
+  );
+  if (user) {
+    sessionStorage.setItem(AUTH_KEY, JSON.stringify(user));
+    redirectByRole(user.role);
+  } else {
+    showError('Username atau password salah.');
+  }
+}
+
+function redirectByRole(role) {
+  const routes = {
+    siswa: '/pages/dashboard.html',
+    guru: '/pages/halaman-guru.html',
+    admin: '/pages/admin/admin-dashboard.html'
+  };
+  window.location.href = routes[role] || '/login.html';
+}
+```
+
+---
+
+### 3. 📊 Dashboard (`pages/dashboard.html`)
+
+**Tujuan:** Ringkasan aktivitas dan informasi penting pengguna.
+
+#### Layout:
+```
+┌─────────────────────────────────────────────────┐
+│  SIDEBAR (240px)     │  KONTEN UTAMA             │
+│  ─────────────────   │  ─────────────────────    │
+│  Logo                │  Header: Selamat datang   │
+│  Foto Profil         │                           │
+│  Nama Pengguna       │  [4 Kartu Statistik]      │
+│                      │   Ujian Selesai / Aktif   │
+│  Navigasi:           │   Rata-rata Nilai         │
+│  • Dashboard ✓       │   Peringkat Kelas         │
+│  • Profil            │                           │
+│  • Ujian             │  [Grafik Perkembangan]    │
+│  • Penilaian         │   Bar/Line Chart (Canvas) │
+│  • Keluar            │                           │
+│                      │  [Jadwal Ujian Mendatang] │
+│                      │  [Riwayat Ujian]          │
+└─────────────────────────────────────────────────┘
+```
+
+#### Komponen Kartu Statistik:
+```html
+<div class="stat-card">
+  <div class="stat-icon">📋</div>
+  <div class="stat-body">
+    <span class="stat-value" data-target="24">0</span>
+    <span class="stat-label">Ujian Selesai</span>
+  </div>
+  <div class="stat-trend up">+3 bulan ini</div>
+</div>
+```
+
+---
+
+### 4. 👤 Halaman Profil Siswa (`pages/profil-siswa.html`)
+
+**Tujuan:** Menampilkan dan mengedit data diri siswa.
+
+#### Konten:
+| Seksi | Elemen |
+|-------|--------|
+| **Kartu Profil** | Foto (upload), Nama, NIS, Kelas, Sekolah |
+| **Data Pribadi** | Tanggal Lahir, Alamat, No. HP, Email |
+| **Statistik Akademik** | Total Ujian, Rata-rata Nilai, Mata Pelajaran Terbaik |
+| **Riwayat Ujian** | Tabel: Mata Pelajaran, Tanggal, Nilai, Status |
+| **Pengaturan Akun** | Ganti Password, Preferensi Notifikasi |
+
+#### Fitur Upload Foto:
+```javascript
+document.getElementById('photo-input').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (file && file.type.startsWith('image/')) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      document.getElementById('avatar-preview').src = ev.target.result;
+      localStorage.setItem('suon_avatar', ev.target.result);
+    };
+    reader.readAsDataURL(file);
+  }
+});
+```
+
+---
+
+### 5. 👨‍🏫 Halaman Guru (`pages/halaman-guru.html`)
+
+**Tujuan:** Panel manajemen soal dan pemantauan kelas.
+
+#### Tab Navigasi:
+```
+[ Dasbor Guru ] [ Buat Soal ] [ Kelola Ujian ] [ Nilai Siswa ] [ Laporan ]
+```
+
+#### Tab: Dasbor Guru
+- Kartu statistik: Total kelas, Ujian aktif, Siswa diampu
+- Grafik distribusi nilai per kelas
+
+#### Tab: Buat Soal
+```
+┌──────────────────────────────────────────┐
+│  Form Tambah Soal                        │
+│  ─────────────────────────────────────   │
+│  Mata Pelajaran: [Dropdown]              │
+│  Tingkat Kesulitan: ○ Mudah ○ Sedang ○ Sulit │
+│  Tipe Soal: ○ PG  ○ Benar/Salah  ○ Essay │
+│                                          │
+│  [Textarea: Pertanyaan]                  │
+│                                          │
+│  Pilihan A: [Input]                      │
+│  Pilihan B: [Input]                      │
+│  Pilihan C: [Input]                      │
+│  Pilihan D: [Input]                      │
+│                                          │
+│  Jawaban Benar: [Dropdown A/B/C/D]       │
+│  Poin: [Number Input]                    │
+│                                          │
+│  [ Simpan Soal ]  [ Reset ]              │
+└──────────────────────────────────────────┘
+```
+
+#### Tab: Kelola Ujian
+- Tabel daftar ujian (Nama, Mapel, Tanggal, Durasi, Status)
+- Tombol: Aktifkan / Nonaktifkan / Hapus / Preview
+
+---
+
+### 6. 📝 Halaman Ujian (`pages/ujian.html`)
+
+**Tujuan:** Antarmuka pengerjaan soal oleh siswa.
+
+#### Layout Ujian:
+```
+┌──────────────────────────────────────────────────┐
+│  HEADER UJIAN                                     │
+│  Nama Ujian: Matematika - Kelas 12 | ⏱ 89:45    │
+│  ──────────────────────────────────────────────  │
+│  PANEL KIRI (280px)  │  PANEL SOAL UTAMA          │
+│  ─────────────────   │  ─────────────────────     │
+│  Navigasi Soal:      │  Soal No. 12 dari 40       │
+│  [1][2][3][4][5]     │  ────────────────────      │
+│  [6][7][8]✓[9][10]   │  [Teks Pertanyaan]         │
+│                      │                            │
+│  ● Belum dijawab     │  ○ A. Pilihan pertama      │
+│  ✓ Sudah dijawab     │  ● B. Pilihan kedua        │
+│  ⚑ Ditandai          │  ○ C. Pilihan ketiga       │
+│                      │  ○ D. Pilihan keempat      │
+│  Progress: 12/40     │                            │
+│  [===------] 30%     │  [⚑ Tandai]               │
+│                      │                            │
+│                      │  [◀ Sebelum] [Berikut ▶]  │
+│                      │  [KUMPULKAN JAWABAN]        │
+└──────────────────────────────────────────────────┘
+```
+
+#### Timer (timer.js):
+```javascript
+class ExamTimer {
+  constructor(durationMinutes, onTick, onExpire) {
+    this.remaining = durationMinutes * 60;
+    this.onTick = onTick;
+    this.onExpire = onExpire;
+    this.interval = null;
+  }
+
+  start() {
+    this.interval = setInterval(() => {
+      this.remaining--;
+      this.onTick(this.remaining);
+      if (this.remaining <= 0) {
+        clearInterval(this.interval);
+        this.onExpire();
+      }
+    }, 1000);
+  }
+
+  format() {
+    const m = Math.floor(this.remaining / 60).toString().padStart(2, '0');
+    const s = (this.remaining % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  stop() { clearInterval(this.interval); }
+}
+```
+
+#### Fitur Anti-Kecurangan:
+```javascript
+// Deteksi pindah tab
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    logWarning('Siswa berpindah tab!');
+    showWarningOverlay();
+  }
+});
+
+// Blokir klik kanan
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// Blokir keyboard shortcut umum
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey && ['c','v','u','a'].includes(e.key)) e.preventDefault();
+});
+```
+
+---
+
+### 7. 📈 Halaman Penilaian (`pages/penilaian.html`)
+
+**Tujuan:** Menampilkan hasil dan analisis nilai ujian.
+
+#### Untuk Siswa — Setelah Ujian:
+```
+┌────────────────────────────────────────────┐
+│  🎉  Ujian Selesai!                        │
+│                                            │
+│  Matematika - Kelas 12                     │
+│  ─────────────────────────────────────     │
+│       NILAI AKHIR                          │
+│         [  87  ]   ← besar & bold          │
+│       Sangat Baik ✓                        │
+│                                            │
+│  Benar: 35/40   Salah: 5   Kosong: 0      │
+│                                            │
+│  [============================--] 87%      │
+│                                            │
+│  Waktu Pengerjaan: 1 jam 12 menit          │
+│  Peringkat Kelas: #3 dari 32               │
+│                                            │
+│  [ Lihat Pembahasan ]  [ Unduh Sertifikat ]│
+└────────────────────────────────────────────┘
+```
+
+#### Untuk Guru — Rekap Nilai Kelas:
+- Tabel siswa dengan nilai, waktu, status
+- Filter per kelas / mata pelajaran / tanggal
+- Grafik distribusi nilai (histogram)
+- Ekspor ke CSV / Print
+
+#### Pembahasan Soal (accordion):
+```html
+<details class="soal-review">
+  <summary>
+    <span class="no-soal">No. 5</span>
+    <span class="status wrong">✗ Salah</span>
+    <span class="poin">0 / 2.5 poin</span>
+  </summary>
+  <div class="review-body">
+    <p class="pertanyaan">...</p>
+    <p class="jawaban-siswa">Jawaban Anda: <b class="wrong">C</b></p>
+    <p class="jawaban-benar">Jawaban Benar: <b class="correct">A</b></p>
+    <p class="pembahasan">Penjelasan: ...</p>
+  </div>
+</details>
+```
+
+---
+
+### 8. 🛠️ Panel Admin (`pages/admin/`)
+
+**Tujuan:** Manajemen penuh atas seluruh sistem.
+
+#### Sub-Halaman Admin:
+
+---
+
+#### 8a. Admin Dashboard (`admin-dashboard.html`)
+```
+┌─────────────────────────────────────────────────────┐
+│  SIDEBAR ADMIN          │  KONTEN ADMIN              │
+│  ─────────────────      │  ─────────────────────     │
+│  🛡️ SUON Admin         │  Selamat Datang, Admin     │
+│                         │                            │
+│  📊 Dashboard           │  [6 Kartu Statistik]       │
+│  👥 Pengguna            │  Total Siswa | Guru        │
+│  📋 Ujian               │  Ujian Aktif | Selesai     │
+│  🏫 Sekolah             │  Server Status | Logs      │
+│  📈 Laporan             │                            │
+│  ⚙️ Pengaturan          │  [Grafik Aktivitas Harian] │
+│  🚪 Keluar              │  [Tabel Aktivitas Terbaru] │
+└─────────────────────────────────────────────────────┘
+```
+
+---
+
+#### 8b. Manajemen Pengguna (`admin-pengguna.html`)
+| Elemen | Deskripsi |
+|--------|-----------|
+| Tabel Siswa | NIS, Nama, Kelas, Sekolah, Status, Aksi |
+| Tabel Guru | NIP, Nama, Mapel, Sekolah, Status, Aksi |
+| CRUD | Tambah / Edit / Hapus / Nonaktifkan |
+| Filter | Per sekolah, kelas, status aktif |
+| Bulk | Impor CSV, Ekspor, Hapus massal |
+| Search | Real-time search dengan debounce |
+
+---
+
+#### 8c. Manajemen Ujian (`admin-ujian.html`)
+| Elemen | Deskripsi |
+|--------|-----------|
+| Daftar Ujian | Nama, Mapel, Kelas, Tanggal, Durasi, Status |
+| Buat Ujian | Form lengkap dengan bank soal |
+| Bank Soal | Kelola soal per mata pelajaran |
+| Jadwal | Kalender visual penjadwalan ujian |
+| Monitor Live | Pantau siswa yang sedang ujian (real-time) |
+
+---
+
+#### 8d. Laporan (`admin-laporan.html`)
+- Grafik rata-rata nilai per sekolah/kelas
+- Heatmap keaktifan ujian
+- Ranking nasional / provinsi
+- Filter rentang tanggal
+- Ekspor PDF / Excel
+
+---
+
+## 🔧 Arsitektur JavaScript
+
+### State Management (storage.js)
+```javascript
+const SUON = {
+  state: {},
+
+  getUser() {
+    return JSON.parse(sessionStorage.getItem('suon_user') || 'null');
+  },
+
+  requireAuth(allowedRoles = []) {
+    const user = this.getUser();
+    if (!user) return window.location.href = '/login.html';
+    if (allowedRoles.length && !allowedRoles.includes(user.role)) {
+      return window.location.href = '/login.html';
+    }
+    return user;
+  },
+
+  set(key, value) {
+    localStorage.setItem(`suon_${key}`, JSON.stringify(value));
+  },
+
+  get(key) {
+    return JSON.parse(localStorage.getItem(`suon_${key}`) || 'null');
+  }
+};
+```
+
+### Guard di Setiap Halaman Dalam:
+```javascript
+// Di awal setiap halaman dalam
+document.addEventListener('DOMContentLoaded', () => {
+  const user = SUON.requireAuth(['siswa']); // atau ['guru'], ['admin']
+  document.getElementById('user-name').textContent = user.nama;
+});
+```
+
+---
+
+## 🧩 Komponen Reusable (components.css)
+
+### Tombol
+```html
+<!-- Varian tombol -->
+<button class="btn btn-primary">Login</button>
+<button class="btn btn-secondary">Batal</button>
+<button class="btn btn-danger">Hapus</button>
+<button class="btn btn-ghost">Lihat Detail</button>
+<button class="btn btn-sm btn-primary">Kecil</button>
+```
+
+### Kartu
+```html
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Judul</h3>
+    <span class="badge badge-success">Aktif</span>
+  </div>
+  <div class="card-body">...</div>
+  <div class="card-footer">...</div>
+</div>
+```
+
+### Badge Status
+```html
+<span class="badge badge-success">Lulus</span>
+<span class="badge badge-danger">Tidak Lulus</span>
+<span class="badge badge-warning">Menunggu</span>
+<span class="badge badge-info">Sedang Berlangsung</span>
+```
+
+### Modal Dialog
+```html
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Konfirmasi</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>Apakah Anda yakin ingin mengumpulkan jawaban?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Batal</button>
+      <button class="btn btn-primary" onclick="submitExam()">Ya, Kumpulkan</button>
+    </div>
+  </div>
+</div>
+```
+
+### Notifikasi Toast
+```javascript
+function showToast(message, type = 'info', duration = 3000) {
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.innerHTML = `
+    <span class="toast-icon">${{
+      success: '✓', error: '✗', warning: '⚠', info: 'ℹ'
+    }[type]}</span>
+    <span class="toast-message">${message}</span>
+  `;
+  document.getElementById('toast-container').appendChild(toast);
+  setTimeout(() => toast.classList.add('show'), 10);
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 300);
+  }, duration);
+}
+```
+
+---
+
+## 📐 CSS Variables (variables.css)
+
+```css
+:root {
+  /* Warna */
+  --color-primary: #1A3C6E;
+  --color-primary-light: #2D5F9E;
+  --color-accent: #F5A623;
+  --color-bg: #F7F9FC;
+  --color-surface: #FFFFFF;
+  --color-text: #1C1C2E;
+  --color-muted: #6B7280;
+  --color-success: #10B981;
+  --color-danger: #EF4444;
+  --color-warning: #F59E0B;
+  --color-info: #3B82F6;
+  --color-border: #E5E7EB;
+
+  /* Tipografi */
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Ukuran Font */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Layout */
+  --sidebar-width: 240px;
+  --header-height: 64px;
+  --max-width: 1200px;
+  --border-radius: 12px;
+  --border-radius-sm: 8px;
+  --border-radius-lg: 16px;
+
+  /* Shadow */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.10);
+  --shadow-focus: 0 0 0 3px rgba(26, 60, 110, 0.2);
+
+  /* Transisi */
+  --transition: all 0.2s ease;
+  --transition-slow: all 0.4s ease;
+}
+```
+
+---
+
+## 📱 Responsif & Mobile
+
+### Breakpoint:
+```css
+/* Mobile First */
+@media (min-width: 640px)  { /* sm */ }
+@media (min-width: 768px)  { /* md */ }
+@media (min-width: 1024px) { /* lg */ }
+@media (min-width: 1280px) { /* xl */ }
+```
+
+### Sidebar Mobile:
+```css
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    left: -240px;
+    transition: left 0.3s ease;
+    z-index: 100;
+  }
+  .sidebar.open {
+    left: 0;
+  }
+  .main-content {
+    margin-left: 0;
+  }
+}
+```
+
+### Halaman Ujian Mobile:
+- Panel navigasi soal tampil sebagai bottom sheet
+- Soal tampil full-width
+- Timer sticky di atas
+
+---
+
+## 🔒 Keamanan & Validasi
+
+| Aspek | Implementasi |
+|-------|-------------|
+| Password | Hash dengan `btoa()` (mock) atau SHA-256 (produksi) |
+| Sesi | `sessionStorage` (hilang saat tab ditutup) |
+| Role Guard | Cek setiap halaman saat `DOMContentLoaded` |
+| Input | Sanitasi dengan `textContent` bukan `innerHTML` |
+| Anti-cheat | Deteksi tab, blokir kanan, deteksi fullscreen keluar |
+| Timeout | Auto-logout setelah 30 menit tidak aktif |
+
+---
+
+## 🚀 Panduan Implementasi
+
+### Urutan Pengembangan yang Disarankan:
+1. `variables.css` + `reset.css` + `global.css`
+2. `components.css` (tombol, kartu, form, badge, modal, toast)
+3. `layout.css` (sidebar, header, grid)
+4. `storage.js` + `auth.js`
+5. `login.html` — fungsional dulu
+6. `index.html` (landing page)
+7. `dashboard.html`
+8. `profil-siswa.html`
+9. `halaman-guru.html`
+10. `ujian.html` + `timer.js` + `question.js`
+11. `penilaian.html` + `chart.js`
+12. Admin pages (dashboard → pengguna → ujian → laporan)
+13. Responsif & testing lintas browser
+
+### Dependencies Eksternal (CDN):
+```html
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+
+<!-- Tidak ada framework JS yang diperlukan -->
+<!-- Semua vanilla! -->
+```
+
+---
+
+## 📊 Ringkasan Fitur per Peran
+
+| Fitur | Siswa | Guru | Admin |
+|-------|-------|------|-------|
+| Login | ✅ | ✅ | ✅ |
+| Lihat Dashboard | ✅ | ✅ | ✅ |
+| Edit Profil | ✅ | ✅ | ✅ |
+| Ikuti Ujian | ✅ | ❌ | ❌ |
+| Lihat Nilai Sendiri | ✅ | ❌ | ❌ |
+| Buat/Kelola Soal | ❌ | ✅ | ✅ |
+| Lihat Nilai Kelas | ❌ | ✅ | ✅ |
+| Kelola Pengguna | ❌ | ❌ | ✅ |
+| Kelola Sekolah | ❌ | ❌ | ✅ |
+| Akses Laporan Nasional | ❌ | ❌ | ✅ |
+| Pengaturan Sistem | ❌ | ❌ | ✅ |
+
+---
+
+*Dokumen ini merupakan panduan konsep dan arsitektur. Implementasi aktual dapat disesuaikan dengan kebutuhan dan lingkungan deployment.*
+
+---
+
+**Versi Dokumen:** 1.0.0  
+**Teknologi:** Vanilla HTML5 · Vanilla CSS3 · Vanilla JavaScript (ES6+)  
+**Dibuat untuk:** Sistem Ujian Online Nasional (SUON)

@@ -1,0 +1,43 @@
+/* ===== CSS RESET ===== */
+
+/* Menghapus margin & padding default */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Font dasar */
+body {
+    line-height: 1.6;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Hilangkan style list */
+ul, ol {
+    list-style: none;
+}
+
+/* Hilangkan garis link */
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* Gambar responsif */
+img {
+    max-width: 100%;
+    display: block;
+}
+
+/* Heading lebih rapi */
+h1, h2, h3, h4, h5, h6 {
+    font-weight: normal;
+}
+
+/* Button & input konsisten */
+button,
+input,
+textarea {
+    font-family: inherit;
+}
